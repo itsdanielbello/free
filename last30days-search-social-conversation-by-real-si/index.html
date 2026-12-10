@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>last30days: Search social conversation by real signals</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f7f5ee;
+      --ink: #1d2722;
+      --muted: #43544a;
+      --accent: #20583e;
+      --panel: #eaf0e7;
+      --rule: #a7b6aa;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #151c18;
+        --ink: #edf2eb;
+        --muted: #c1cfc3;
+        --accent: #a6dfb6;
+        --panel: #222e26;
+        --rule: #647a6a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); color: var(--ink); font: medium/1.6 system-ui, sans-serif; }
+    main { max-width: 46rem; margin-inline: auto; padding: clamp(1rem, 5vw, 3rem); }
+    header { border-block-start: .35rem solid var(--accent); padding-block-start: 1.25rem; }
+    h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.08; letter-spacing: -.035em; margin: 0 0 1rem; }
+    h2 { font-size: 1.3rem; line-height: 1.25; margin: 0 0 .75rem; }
+    p { margin: 0 0 .75rem; }
+    p:last-child { margin-bottom: 0; }
+    section, footer { margin-block-start: 1.5rem; border-block-start: 1px solid var(--rule); padding-block-start: 1rem; }
+    ul, ol { margin: 0; padding-inline-start: 1.4rem; }
+    li + li { margin-block-start: .65rem; }
+    a { color: var(--accent); text-underline-offset: .15em; overflow-wrap: anywhere; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: .2rem; }
+    code { display: block; width: fit-content; max-width: 100%; margin-block: .35rem; padding: .3rem .55rem; background: var(--panel); border-radius: .25rem; overflow-wrap: anywhere; }
+    .intro, footer { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>last30days: Search social conversation by real signals</h1>
+      <p class="intro">last30days is an agent skill that researches the past 30 days of conversation about a topic across 15+ sources, including Reddit, X, YouTube, TikTok, and Hacker News. It scores findings using signals such as upvotes, likes, and views, brings in real-money odds from Polymarket when relevant, and synthesizes the results into a brief.</p>
+    </header>
+
+    <section aria-labelledby="uses">
+      <h2 id="uses">What to research before you build or buy media</h2>
+      <ul>
+        <li><strong>Find a customer problem worth testing.</strong> Search Godot inventory tools and compare recurring frustrations in Reddit threads and YouTube walkthroughs. Use an objection you can verify to draft an ad hook.</li>
+        <li><strong>Check a competitor’s positioning.</strong> Search a competing Godot plugin by name and read discussions around its latest release. Note which features people praise and which workflows still draw complaints.</li>
+        <li><strong>Choose a creative angle.</strong> Search Godot dialogue editors and compare engagement on TikTok demos and YouTube tutorials. Use the workflows viewers react to as candidates for your next demo ad.</li>
+        <li><strong>Prioritize a tool to build.</strong> Search Godot localization workflows and compare technical discussions on Hacker News and GitHub. Turn a repeated setup issue into a prototype brief for Claude Code.</li>
+        <li><strong>Check an assumption behind a campaign.</strong> If a campaign depends on a product launching by a deadline, look for a matching Polymarket contract. Record the odds alongside the discussion and check that the contract resolves on the event your campaign depends on.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="setup">
+      <h2 id="setup">Run it in Claude Code</h2>
+      <ol>
+        <li>Add the marketplace.<code>/plugin marketplace add mvanhorn/last30days-skill</code></li>
+        <li>Install the skill.<code>/plugin install last30days</code></li>
+        <li>Run a search and follow the setup wizard if you want to enable additional sources.<code>/last30days Godot dialogue editors</code></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="limits">
+      <h2 id="limits">What to watch out for</h2>
+      <ul>
+        <li><strong>Coverage.</strong> Reddit, Hacker News, Polymarket, and GitHub work immediately according to the README. Sources such as X, YouTube, and TikTok require additional setup. Check which sources the brief actually used.</li>
+        <li><strong>Interpretation.</strong> Compare engagement in its platform context and open the original posts before using a finding in campaign copy. Treat Polymarket odds as market estimates and check the contract wording.</li>
+        <li><strong>Costs and licence.</strong> The README describes Reddit access as free and gives no pricing for the full setup. Check any costs associated with your Claude Code plan and the sources you enable. The repo uses the MIT licence. Keep the upstream copyright and licence notice if you redistribute its code.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="credit">
+      <h2 id="credit">Who made it</h2>
+      <p>last30days is by <strong>mvanhorn</strong> and released under the <strong>MIT</strong> licence. <a href="https://github.com/mvanhorn/last30days-skill">View mvanhorn/last30days-skill on GitHub</a>.</p>
+    </section>
+
+    <footer>
+      <p>This free guide is by Daniel Bello and is unaffiliated with the last30days project.</p>
+      <p>Copyright © Daniel Bello. Guide released under the MIT licence.</p>
+    </footer>
+  </main>
+</body>
+</html>
