@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='description' content='A practical method for excluding payment-page referrals in GA4 and verifying that a paid test session keeps purchase credit.'>
+<title>GA4 Checkout Credit Fix: the unwanted-referrals playbook</title>
+<style>
+@page { size: A4; margin: 14mm 15mm 15mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #ffffff; color: #1b2733; font-family: Arial, Helvetica, sans-serif; font-size: 9.4pt; line-height: 1.45; }
+main { width: 100%; }
+.cover { min-height: 255mm; padding: 18mm 16mm; background: #10212b; color: #ffffff; display: flex; flex-direction: column; justify-content: space-between; break-after: page; page-break-after: always; }
+.kicker { margin: 0 0 8mm; color: #7fe0d2; font-size: 9pt; font-weight: 700; letter-spacing: 1.6pt; text-transform: uppercase; }
+.cover h1 { max-width: 150mm; margin: 0; color: #ffffff; font-size: 31pt; line-height: 1.05; letter-spacing: -0.6pt; }
+.subtitle { margin: 5mm 0 0; color: #c9d8de; font-size: 16pt; line-height: 1.25; }
+.promise { max-width: 140mm; margin: 12mm 0 0; color: #ffffff; font-size: 14pt; line-height: 1.4; font-weight: 700; }
+.byline { margin: 0 0 8mm; }
+.byline strong { display: block; font-size: 13pt; }
+.byline span { display: block; margin-top: 1.5mm; color: #b9cbd2; font-size: 9.5pt; }
+.inside { padding: 7mm; background: #17303b; border-left: 4px solid #35c9b8; }
+.inside h2 { margin: 0 0 3mm; color: #7fe0d2; font-size: 10pt; letter-spacing: 1pt; text-transform: uppercase; }
+.inside ul { margin: 0; padding-left: 6mm; }
+.inside li { margin: 1.6mm 0; color: #eaf2f4; }
+.cover-note { margin: 8mm 0 0; padding-top: 4mm; border-top: 1px solid #3c5561; color: #9fb4bd; font-size: 8.5pt; }
+article { width: 100%; }
+section { margin: 0 0 7mm; }
+h2 { margin: 0 0 3.5mm; padding-bottom: 2mm; border-bottom: 2px solid #35c9b8; color: #10212b; font-size: 17pt; line-height: 1.2; break-after: avoid; page-break-after: avoid; }
+h3 { margin: 5mm 0 2mm; color: #17303b; font-size: 11.5pt; line-height: 1.25; break-after: avoid; page-break-after: avoid; }
+p { margin: 0 0 3mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 6.5mm; }
+li { margin: 1.4mm 0; }
+ol.alpha { list-style-type: upper-alpha; }
+strong { color: #10212b; }
+code { padding: 0.4mm 1mm; background: #eef3f5; border-radius: 2px; font-family: 'Courier New', Courier, monospace; font-size: 8.6pt; }
+.query { display: block; margin: 2mm 0 3mm; padding: 3mm; background: #eef3f5; border: 1px solid #cfd9df; word-break: break-all; }
+.lead { color: #33434f; font-size: 12pt; line-height: 1.5; }
+.notice, .screen { margin: 4mm 0; padding: 4mm 4.5mm; border-left: 4px solid #35c9b8; background: #eef6f4; break-inside: avoid; page-break-inside: avoid; }
+.warning { border-left-color: #e0a21a; background: #fff6dc; }
+.notice p, .screen p { margin: 0; }
+.label { margin: 0 0 1.5mm; color: #17796f; font-size: 8pt; font-weight: 700; letter-spacing: 0.8pt; text-transform: uppercase; }
+.flow { margin: 4mm 0; padding: 3.5mm; border: 1px solid #cfd9df; background: #f7fafb; color: #17303b; font-size: 10pt; font-weight: 700; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+.flow span { color: #35c9b8; }
+.checklist { list-style: none; margin-left: 0; padding-left: 0; }
+.checklist li { position: relative; padding-left: 7mm; }
+.checklist li::before { content: '☐'; position: absolute; left: 0; top: 0; color: #17796f; font-weight: 700; }
+table { width: 100%; margin: 3mm 0 4mm; border-collapse: collapse; font-size: 8.3pt; line-height: 1.35; }
+th { padding: 2.2mm; border: 1px solid #b9c6cd; background: #eaf1f4; color: #10212b; text-align: left; }
+td { padding: 2.2mm; border: 1px solid #cfd9df; vertical-align: top; }
+tr { break-inside: avoid; page-break-inside: avoid; }
+.decision td:first-child { width: 27%; font-weight: 700; }
+.proof-table td:first-child { width: 21%; font-weight: 700; }
+.proof-table td:nth-child(2), .proof-table td:nth-child(3) { width: 24%; }
+.compact td:first-child { width: 24%; font-weight: 700; }
+.new-page { break-before: page; page-break-before: always; }
+.small { color: #5d6b78; font-size: 8.3pt; }
+.pass { border-left-color: #2f9e6f; background: #edf8f2; }
+.footer { margin-top: 8mm; padding-top: 3mm; border-top: 1px solid #b9c6cd; color: #5d6b78; font-size: 8pt; }
+</style>
+</head>
+<body>
+<main>
+<header class='cover'>
+<div>
+<p class='kicker'>Paid-media tracking playbook</p>
+<h1>GA4 Checkout Credit Fix</h1>
+<p class='subtitle'>The unwanted-referrals playbook</p>
+<p class='promise'>Fix the payment-page referral and prove the ad keeps purchase credit.</p>
+</div>
+<div>
+<p class='byline'><strong>Daniel Bello</strong><span>Paid-media buyer who builds his own tools with Claude Code</span></p>
+<div class='inside'>
+<h2>What’s inside</h2>
+<ul>
+<li>Why checkout redirects become referrals</li>
+<li>GA4 Admin path and unwanted-referrals setup</li>
+<li>Payment-domain review checklist</li>
+<li>Before-and-after proof check</li>
+<li>Rollback and troubleshooting notes</li>
+</ul>
+</div>
+</div>
+<p class='cover-note'>Method guide · Use a controlled test</p>
+</header>
+
+<article>
+<section>
+<p class='lead'>Use this playbook when a paid visit reaches checkout, the purchase is recorded, but GA4 credits the payment host, direct traffic, or another source instead of the ad session.</p>
+<div class='notice warning'>
+<p class='label'>Scope check</p>
+<p>Unwanted referrals can stop a returning payment host from overwriting attribution while the GA4 session remains intact. It does not repair a missing tag, recover identifiers lost during a redirect, create a purchase event, or replace domain linking.</p>
+</div>
+<h2>What a pass looks like</h2>
+<ul class='checklist'>
+<li>The tagged landing visit starts the test session.</li>
+<li>The return from checkout does not start a payment-referral session.</li>
+<li>The purchase event fires.</li>
+<li>The purchase remains associated with the paid test source, medium, and campaign.</li>
+</ul>
+<p>The browser can still report the payment host as the page referrer. That is not automatically a failure. The attribution result is what matters.</p>
+</section>
+
+<section>
+<h2>Why checkout redirects become referrals</h2>
+<p class='flow'>Ad click <span>→</span> store landing page <span>→</span> checkout or payment host <span>→</span> return page <span>→</span> purchase</p>
+<p>The ad visit can establish the correct session source. If checkout moves the browser to another host and the return is treated as a fresh referral, the payment host can replace that source before the purchase is recorded.</p>
+<p>A redirect is not automatically a tracking failure. The problem appears when the return overwrites attribution, starts a new session, or loses the identifiers needed to connect the purchase to the original visit.</p>
+<h3>Routes to review</h3>
+<ul>
+<li>An external payment processor</li>
+<li>A hosted checkout domain</li>
+<li>A wallet or express-payment route</li>
+<li>A regional or backup gateway</li>
+<li>An owned checkout domain without complete domain linking</li>
+</ul>
+<div class='screen'>
+<p class='label'>Screen description</p>
+<p>The acquisition view shows a payment host as the session source even though the landing visit used the test campaign. The purchase can still be present; only its session credit has moved.</p>
+</div>
+</section>
+
+<section>
+<h2>Review the payment domain before changing GA4</h2>
+<h3>Find the host</h3>
+<ol class='alpha' type='A'>
+<li>Start a clean checkout test using the route under review.</li>
+<li>In DebugView, inspect <code>page_referrer</code> on the return page or purchase event.</li>
+<li>Copy only the hostname responsible for the return.</li>
+<li>If the referrer is hidden, use the session source shown for the return or purchase, then confirm the host in the checkout URL or browser network log.</li>
+<li>Repeat the review for each payment route the store uses.</li>
+</ol>
+<h3>Payment-domain checklist</h3>
+<ul class='checklist'>
+<li>The value is a hostname only.</li>
+<li>No protocol, slash, path, or query is included.</li>
+<li>The spelling matches the observed checkout host.</li>
+<li>The narrowest available match type is selected.</li>
+<li>Alternate payment routes have been reviewed.</li>
+<li>The host is not an advertising or search domain.</li>
+<li>The checkout domain is classified as owned or external.</li>
+<li>The proposed change is recorded before it is saved.</li>
+</ul>
+<table class='decision'>
+<thead>
+<tr><th>Observed setup</th><th>What to check</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>Checkout host you control</td><td>Whether the session survives movement between owned domains</td><td>Verify Configure your domains. Add an unwanted referral only when a tested return still overwrites attribution.</td></tr>
+<tr><td>External payment host</td><td>Whether the browser returns with the GA4 session intact</td><td>Add the exact verified host to unwanted referrals. Do not classify it as an owned domain.</td></tr>
+<tr><td>Several payment hosts</td><td>Which host belongs to each payment route</td><td>Add each verified host separately with a narrow match and test each route.</td></tr>
+<tr><td>Identifiers are lost</td><td>Whether the checkout integration preserves the original session</td><td>Do not expect referral exclusion to reconstruct it. Review domain linking and the checkout integration.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2>Set up unwanted referrals in GA4</h2>
+<h3>Admin path</h3>
+<ol class='alpha' type='A'>
+<li>Open GA4 Admin.</li>
+<li>Select the correct property.</li>
+<li>Open Data streams.</li>
+<li>Select the web stream used by the store.</li>
+<li>Open Configure tag settings.</li>
+<li>Open List unwanted referrals.</li>
+<li>Choose Add domain or the equivalent control.</li>
+<li>Enter the verified payment hostname.</li>
+<li>Choose the narrowest available match type.</li>
+<li>Save the change.</li>
+</ol>
+<p>Interface labels can change. The destination is the tag settings for the web stream, not a different property or stream.</p>
+<div class='screen'>
+<p class='label'>Screen description</p>
+<p>The web stream details page shows a Configure tag settings control. Inside it, List unwanted referrals appears as a separate setting. The list contains a row with the verified hostname and narrow match. The value has no protocol, slash, path, or query.</p>
+</div>
+<div class='notice'>
+<p class='label'>Owned checkout domains</p>
+<p>If the checkout host is a domain you control, inspect Configure your domains as a separate setting. Add only domains you control. Domain linking preserves the session across owned domains; unwanted referrals handles a returning referral. They are not interchangeable.</p>
+</div>
+<h3>Change note</h3>
+<p class='small'>Added [payment hostname] to the web stream unwanted-referrals list for the checkout return. Baseline and test campaign recorded. Rollback is removal of the added row.</p>
+</section>
+
+<section class='new-page'>
+<h2>Build the before-and-after proof</h2>
+<p class='lead'>A settings change is not proof. Compare the same tagged journey before and after the referral-list change.</p>
+<h3>Use a dedicated test campaign</h3>
+<p>Append this query to the test landing page. Keep the values dedicated to the tracking check rather than a live campaign.</p>
+<code class='query'>?utm_source=paid_test&amp;utm_medium=cpc&amp;utm_campaign=checkout_credit</code>
+<ul class='checklist'>
+<li>Use a fresh browser profile.</li>
+<li>Keep the landing page and payment route consistent.</li>
+<li>Avoid unrelated visits during the test session.</li>
+<li>Keep consent and tag conditions representative.</li>
+<li>Use the platform’s supported test-order flow.</li>
+<li>Do not place a live charge merely to test analytics.</li>
+</ul>
+<div class='notice'>
+<p class='label'>Shopify note</p>
+<p>Use the store’s supported test-order flow. If that flow does not reach the return page or does not send the purchase event, the attribution proof is incomplete. Follow the store’s approved verification process rather than treating a missing event as a pass.</p>
+</div>
+<h3>Capture the baseline and repeat</h3>
+<ol class='alpha' type='A'>
+<li>Record the current unwanted-referrals list.</li>
+<li>Open the tagged landing page.</li>
+<li>Confirm the landing page view in the debugging tool.</li>
+<li>Complete the supported checkout test.</li>
+<li>Confirm the return page and purchase event.</li>
+<li>Record the page referrer, session source, session medium, and session campaign.</li>
+<li>Apply the referral-list change.</li>
+<li>Repeat the journey under the same conditions.</li>
+</ol>
+<h3>Use each GA4 view for the right question</h3>
+<table class='compact'>
+<thead>
+<tr><th>View</th><th>Use it to check</th><th>Do not use it alone to prove</th></tr>
+</thead>
+<tbody>
+<tr><td>DebugView</td><td>Event order, page location, page referrer, and purchase firing</td><td>Final session or key-event credit</td></tr>
+<tr><td>Free-form exploration</td><td>Purchase rows by Session source / medium and Session campaign</td><td>Whether a missing event exists</td></tr>
+<tr><td>Attribution reports</td><td>Key-event credit under the selected attribution model</td><td>Immediate event debugging</td></tr>
+</tbody>
+</table>
+<p>For a free-form exploration, add Session source / medium, Session campaign, and Event name. Add Event count as the metric. Filter Event name to <code>purchase</code> and the campaign to <code>checkout_credit</code>. Keep the test date range and property aligned.</p>
+<h3>Before-and-after proof check</h3>
+<table class='proof-table'>
+<thead>
+<tr><th>Check</th><th>Before</th><th>After</th><th>Pass condition</th></tr>
+</thead>
+<tbody>
+<tr><td>Landing session</td><td>paid_test / cpc</td><td>paid_test / cpc</td><td>The paid test starts the session.</td></tr>
+<tr><td>Return page referrer</td><td>Record actual value</td><td>May still show the payment host</td><td>Do not use this field alone as the verdict.</td></tr>
+<tr><td>Purchase event</td><td>Present</td><td>Present</td><td>The event fires in each test.</td></tr>
+<tr><td>Session source / medium</td><td>Record actual value</td><td>paid_test / cpc</td><td>The paid test keeps the session.</td></tr>
+<tr><td>Session campaign</td><td>Record actual value</td><td>checkout_credit</td><td>The test campaign remains attached.</td></tr>
+<tr><td>Payment host as session source</td><td>Record actual value</td><td>Absent</td><td>No payment-referral session starts.</td></tr>
+</tbody>
+</table>
+<div class='notice pass'>
+<p class='label'>Pass</p>
+<p>The tagged landing visit starts the session, the purchase fires, and the purchase remains associated with paid_test, cpc, and checkout_credit. The payment host does not become the session source.</p>
+</div>
+<p>If the baseline already passes, do not add an exclusion merely because a payment URL appears in the journey. Investigate another attribution layer. If the baseline fails, compare the exact host, stream, payment route, and session behavior after the change.</p>
+<p class='small'>Session attribution and key-event attribution answer different questions. Use session dimensions for the controlled checkout check. If business reporting uses attribution reports, verify key-event credit separately after processing.</p>
+</section>
+
+<section>
+<h2>Rollback and troubleshooting</h2>
+<h3>Rollback</h3>
+<ol class='alpha' type='A'>
+<li>Return to List unwanted referrals in the correct web stream.</li>
+<li>Remove only the row added for this change.</li>
+<li>Save the list.</li>
+<li>Repeat the same tagged test.</li>
+<li>Record the restored result.</li>
+</ol>
+<p>Do not delete the entire list. Unwanted-referral changes are not retroactive, so historical data remains as collected.</p>
+<h3>Troubleshooting notes</h3>
+<table class='compact'>
+<thead>
+<tr><th>Symptom</th><th>Check</th><th>Action</th></tr>
+</thead>
+<tbody>
+<tr><td>Payment host still owns the purchase</td><td>Host spelling, match type, web stream, and alternate payment routes</td><td>Correct the narrow entry and repeat the affected route.</td></tr>
+<tr><td>Purchase event is missing</td><td>Tag firing, consent, checkout integration, and return page</td><td>Repair event collection before judging attribution.</td></tr>
+<tr><td>Paid session becomes direct</td><td>New session, unrelated visit, session loss, or redirect behavior</td><td>Inspect domain linking and the checkout return.</td></tr>
+<tr><td>Payment host remains the page referrer</td><td>Whether session source and campaign stayed paid</td><td>Treat it as expected unless attribution changed.</td></tr>
+<tr><td>Owned checkout domain breaks the session</td><td>Configure your domains</td><td>Link the owned domains; do not use referral exclusion as a substitute.</td></tr>
+<tr><td>External redirect loses identifiers</td><td>Whether the original GA4 session returns</td><td>Referral exclusion cannot reconstruct a lost session. Review the integration.</td></tr>
+<tr><td>Exploration is empty</td><td>Property, date range, filters, processing, and event presence</td><td>Confirm the purchase in DebugView, then correct the report setup.</td></tr>
+<tr><td>Shopify test order has no purchase</td><td>Whether the supported test flow emits the event</td><td>Mark the proof incomplete and follow the approved verification process.</td></tr>
+</tbody>
+</table>
+<h3>Stop conditions</h3>
+<ul>
+<li>Do not broaden the match to a root domain unless every relevant host is verified and safe to exclude.</li>
+<li>Do not add advertising or search domains to hide a different attribution issue.</li>
+<li>Keep the test focused on the referral-list change.</li>
+<li>Do not declare a pass when the purchase event is missing.</li>
+</ul>
+<h3>Final sign-off</h3>
+<ul class='checklist'>
+<li>The correct property and web stream were used.</li>
+<li>The exact payment hostname was reviewed.</li>
+<li>Owned checkout domains were checked separately.</li>
+<li>The baseline was recorded.</li>
+<li>The tagged test was repeated after the change.</li>
+<li>The purchase event was confirmed.</li>
+<li>The paid source, medium, and campaign remained attached.</li>
+<li>The payment host no longer became the session source.</li>
+<li>The rollback action was recorded.</li>
+</ul>
+<p class='small'>Keep a change record with the property, web stream, payment host, match type, baseline, after result, purchase confirmation, and rollback action.</p>
+<div class='footer'>Method-only guide. It describes a verification workflow, not a guarantee of platform behavior. Copyright Daniel Bello. Released under the MIT License.</div>
+</section>
+</article>
+</main>
+</body>
+</html>
