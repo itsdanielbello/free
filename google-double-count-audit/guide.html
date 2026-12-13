@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<title>Google Double-Count Audit</title>
+<style>
+@page { size: A4; margin: 18mm 17mm; }
+body { font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; font-size: 11pt; line-height: 1.5; margin: 0; }
+.page { page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+h1 { font-size: 26pt; line-height: 1.1; margin: 0 0 8pt; }
+h2 { font-size: 16pt; margin: 18pt 0 6pt; border-bottom: 3px solid #FFC300; padding-bottom: 3pt; }
+h3 { font-size: 12.5pt; margin: 14pt 0 4pt; }
+p { margin: 0 0 8pt; }
+.lede { font-size: 13pt; color: #333; }
+.box { background: #f6f3e8; border-left: 5px solid #FFC300; padding: 8pt 11pt; margin: 10pt 0; }
+.check { border: 1px solid #ccc; padding: 8pt 12pt; margin: 10pt 0; }
+.check h3 { margin-top: 0; }
+table { border-collapse: collapse; width: 100%; margin: 8pt 0; }
+th, td { border: 1px solid #bbb; padding: 5pt 7pt; text-align: left; vertical-align: top; font-size: 10.5pt; }
+th { background: #eee; }
+ol, ul { margin: 0 0 8pt; padding-left: 18pt; }
+li { margin-bottom: 3pt; }
+.small { font-size: 9.5pt; color: #555; }
+code { font-family: Menlo, Courier, monospace; font-size: 10pt; background: #eee; padding: 0 2pt; }
+</style>
+</head>
+<body>
+
+<div class='page'>
+<h1>Google Double-Count Audit</h1>
+<p class='lede'>Three checks that show whether Google counts one order twice, and what GA4's new deduplication does and doesn't fix.</p>
+
+<div class='box'>
+<p><strong>Why check?</strong> 46% of 104 Shopify stores I scanned (28 Oct) had two Google tracking entries registered. Registered means double counting is possible, not proven; only a test order proves it.</p>
+</div>
+
+<h2>How double counting happens</h2>
+<p>A Shopify store can send the same purchase to Google by more than one route: the Google &amp; YouTube app, an older Google tag someone added by hand, a snippet pasted into the theme. If two routes both fire on the order page, Google can receive two purchase signals for one sale. Reported conversions and revenue go up, reported ROAS looks better than reality, and smart bidding learns from inflated data.</p>
+<p>The audit takes three checks, in this order. The first two look at configuration. The third is the only one that proves anything.</p>
+
+<h2>What you need</h2>
+<ul>
+<li>Access to your Google Ads account (Goals section).</li>
+<li>Admin access to Shopify (Settings and Online Store).</li>
+<li>Google Tag Assistant, or a browser with developer tools open on the Network tab.</li>
+<li>Permission to place one real or test order.</li>
+</ul>
+
+<h2>The three checks at a glance</h2>
+<table>
+<tr><th style='width:8%'>#</th><th style='width:32%'>Where</th><th>What you are looking for</th></tr>
+<tr><td>1</td><td>Google Ads &gt; Goals &gt; Conversions &gt; Summary</td><td>Two purchase conversion actions, both set to Primary</td></tr>
+<tr><td>2</td><td>Shopify &gt; Settings &gt; Customer events (and theme.liquid)</td><td>The Google &amp; YouTube app plus an older, hand-added Google tag</td></tr>
+<tr><td>3</td><td>One test order, watched in Tag Assistant or the network tab</td><td>How many Google conversion hits fire, and what order ID each carries</td></tr>
+</table>
+<p class='small'>Full write-up: itsdanielbello.com/blog/shopify-google-ads-double-counting-conversions/<br>Quick scan of a store: itsdanielbello.com/tools/double-counting-checker/</p>
+</div>
+
+<div class='page'>
+<h2>Check 1: Google Ads conversion actions</h2>
+<div class='check'>
+<h3>Open Google Ads &gt; Goals &gt; Conversions &gt; Summary</h3>
+<ol>
+<li>You will see a table of conversion actions, one row each, with columns for source, category and whether the action is Primary or Secondary.</li>
+<li>Find the rows whose category is Purchase.</li>
+<li>Ask: are there two purchase actions, and are both marked Primary?</li>
+</ol>
+<p><strong>Two Primary purchase actions:</strong> both can feed reporting and bidding. Treat this as a flag and move on to checks 2 and 3.<br>
+<strong>One Primary, one Secondary:</strong> the Secondary one does not steer bids. Still check where each one is fed from.<br>
+<strong>Only one purchase action:</strong> fine here, but a second tag can still send to it. Do check 3.</p>
+</div>
+
+<h2>Check 2: Shopify tracking sources</h2>
+<div class='check'>
+<h3>Open Shopify &gt; Settings &gt; Customer events</h3>
+<ol>
+<li>Look at the list of connected apps and pixels. Note whether the Google &amp; YouTube app is there.</li>
+<li>Look for a custom pixel or older Google tag that was added by hand, often named after whoever set it up, or simply &quot;Google&quot; or &quot;gtag&quot;.</li>
+<li>Then open Online Store &gt; Themes &gt; Edit code and open <code>theme.liquid</code>. Search the file for <code>gtag</code>, <code>AW-</code> and <code>googletagmanager</code>.</li>
+</ol>
+<p><strong>The red flag:</strong> the Google &amp; YouTube app active <em>and</em> an older Google tag still present, in Customer events or in the theme code.</p>
+</div>
+
+<div class='box'>
+<p><strong>Registered is not proven.</strong> Finding two entries tells you double counting is possible. Some stores have a leftover tag that no longer fires. Only a test order shows what actually happens.</p>
+</div>
+
+<h2>Check 3: One test order</h2>
+<div class='check'>
+<h3>Place one order and watch what Google receives</h3>
+<ol>
+<li>Open Tag Assistant on your store, or open your browser's developer tools and select the Network tab. Clear the log.</li>
+<li>Place one test order and go through to the order confirmation page.</li>
+<li>Count the Google conversion hits that fire for that single order. In the network tab, filter for <code>google</code> or <code>conversion</code>.</li>
+<li>For each hit, read its order (transaction) ID.</li>
+</ol>
+</div>
+</div>
+
+<div class='page'>
+<h2>Reading the result of check 3</h2>
+<table>
+<tr><th style='width:34%'>What you see</th><th>What it means</th></tr>
+<tr><td>One hit</td><td>Fine. One path, one count.</td></tr>
+<tr><td>Two hits, same order ID</td><td>Google may drop the repeat. Confirm in Google Ads that the order is counted once.</td></tr>
+<tr><td>Two hits, different or missing IDs</td><td>Inflated. Google has no way to see these as the same order.</td></tr>
+</table>
+
+<h2>How to fix it</h2>
+<ol>
+<li><strong>Keep one path you can verify.</strong> Choose the route you can test end to end, and leave it alone.</li>
+<li><strong>Remove the other tag.</strong> Take out the old hand-added tag in Customer events, or delete the snippet from <code>theme.liquid</code>. Keep a copy of the code before you delete it.</li>
+<li><strong>Set the other purchase action to Secondary.</strong> In Google Ads, open the purchase action you no longer feed, choose Edit settings, and set it to Secondary so it stops steering bids.</li>
+<li><strong>Test again.</strong> Repeat check 3 with a fresh order. You want one hit.</li>
+<li><strong>Expect reported ROAS to drop.</strong> The fix removes inflation, so the figure gets lower and more honest. Tell whoever reads the report before they see it.</li>
+</ol>
+
+<h2>What GA4's new deduplication does and doesn't fix</h2>
+<p>On 11 Dec 2026 Google listed &quot;Multi-source event deduplication&quot; in What's new in Google Analytics (PPC Land covered it on 12 Dec). Purchases uploaded through data import or server-to-server are now reconciled with tag or SDK purchases by unique transaction ID, so one sale isn't counted twice in GA4 reports.</p>
+<table>
+<tr><th style='width:50%'>It covers</th><th>It does not cover</th></tr>
+<tr><td>GA4 reports: the same purchase arriving by tag and by import or server-to-server, matched on transaction ID</td><td>Two Google Ads conversion actions that both count the same order. It does not merge them.</td></tr>
+<tr><td>Stores that send a unique transaction ID with each purchase</td><td>Hits with a different or missing transaction ID, which cannot be matched</td></tr>
+</table>
+<p>Two caveats: the help page &quot;About improving measurement for purchase events&quot; is still labelled Beta, and the API route is allowlist-only. So GA4 reporting may get tidier, but your Google Ads audit is still worth the three checks above.</p>
+
+<div class='box'>
+<p><strong>Next step:</strong> run the three checks on your own store. For the longer explanation read itsdanielbello.com/blog/shopify-google-ads-double-counting-conversions/ and for a first scan use itsdanielbello.com/tools/double-counting-checker/.</p>
+</div>
+<p class='small'>Guide by Daniel Bello.</p>
+</div>
+
+</body>
+</html>
