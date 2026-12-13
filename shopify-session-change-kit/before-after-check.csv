@@ -1,0 +1,4 @@
+Report,Date range,Filter,Sessions,Orders,Conversion rate,Note
+Performance by referring channel,Before 8 December 2026,Session browser activity = Detected,,,=IF(D2>0,E2/D2,""),EXAMPLE row: replace with your own figures
+Performance by referring channel,After 8 December 2026,Session browser activity = Detected,,,=IF(D3>0,E3/D3,""),EXAMPLE row: like-for-like with the row above
+Performance by referring channel,After 8 December 2026,No filter (all sessions),,,=IF(D4>0,E4/D4,""),EXAMPLE row: shows the effect of the new count

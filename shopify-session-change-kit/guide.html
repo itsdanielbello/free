@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shopify Session Change Kit</title>
+<style>
+@page { size: A4; margin: 16mm; }
+body { font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; font-size: 11pt; line-height: 1.45; }
+h1 { font-size: 24pt; margin: 0 0 4px; }
+h2 { font-size: 14pt; margin: 18px 0 6px; border-bottom: 2px solid #FFC300; padding-bottom: 3px; }
+.sub { color: #444; margin: 0 0 12px; }
+.box { background: #f4f4f4; border-left: 5px solid #FFC300; padding: 8px 12px; margin: 10px 0; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+th, td { border: 1px solid #bbb; padding: 5px 8px; text-align: left; vertical-align: top; font-size: 10pt; }
+th { background: #eee; }
+.pb { page-break-after: always; }
+li { margin-bottom: 4px; }
+.small { font-size: 9pt; color: #555; }
+</style>
+</head>
+<body>
+
+<div class="pb">
+<h1>Shopify Session Change Kit</h1>
+<p class="sub">Is your conversion-rate drop real, or is it Shopify's new session count? A check you can finish in 10 minutes.</p>
+
+<h2>What changed on 8 December</h2>
+<p>Shopify used to count a session only when tracking ran in the shopper's browser. Sometimes it doesn't run: an ad blocker or privacy setting stops it, or the page loads slowly, even though the shopper really visited. Those visits were missing from your session counts.</p>
+<p>Starting 8 December 2026, Shopify Analytics can include those sessions. A new filter, <strong>Session browser activity</strong>, splits them:</p>
+<ul>
+<li><strong>Detected</strong>: sessions where browser tracking ran. This is what you saw before.</li>
+<li><strong>Not detected</strong>: sessions Shopify saw but where browser tracking didn't run. These are not necessarily bots.</li>
+</ul>
+<p>Not detected sessions are available from 21 September 2026. Earlier dates show Detected only.</p>
+
+<h2>Which reports moved and which didn't</h2>
+<table>
+<tr><th>Report or number</th><th>What it shows now</th></tr>
+<tr><td>Shopify reports, the Analytics overview dashboard, Live View, Sidekick</td><td>Detected only. Unchanged.</td></tr>
+<tr><td>Saved reports that use session data</td><td>Were set to Detected. Unchanged.</td></tr>
+<tr><td>Orders, sales, customer counts</td><td>Not affected.</td></tr>
+<tr><td>Marketing performance reports that combine sessions with sales (Performance by referring channel, Performance by UTM campaign)</td><td><strong>Changed.</strong> They include all sessions. From 8 December they can show more sessions and lower conversion rates.</td></tr>
+<tr><td>New reports you create</td><td>Include all sessions unless you add the filter.</td></tr>
+</table>
+<div class="box"><strong>The short version:</strong> your orders didn't fall. The denominator (sessions) got bigger in the marketing reports, so orders divided by sessions got smaller.</div>
+</div>
+
+<div>
+<h2>The fix</h2>
+<p>Add the filter <strong>Session browser activity = Detected</strong> to every report you compare. Use the same filter setting in each report or date range you compare. That puts both sides on the old counting basis.</p>
+
+<h2>How to compare date ranges fairly</h2>
+<ol>
+<li>Open <strong>Performance by referring channel</strong> (or <strong>Performance by UTM campaign</strong>) for the period after the drop. On screen you will see a table of channels or campaigns with sessions, orders and conversion rate columns.</li>
+<li>Add the filter <strong>Session browser activity</strong> and set it to <strong>Detected</strong>. The sessions column should fall. Note the sessions and orders.</li>
+<li>Switch the date range to the period before 8 December, keeping the same filter. Note sessions and orders again.</li>
+<li>Remove the filter on the later range to see all sessions. Note it as a third row, so you can see how much of the drop is the counting change.</li>
+<li>Enter each result in <code>before-after-check.csv</code>. The conversion rate column works it out as orders divided by sessions.</li>
+<li>Read the result:
+<ul>
+<li>Detected-only rates are close across both ranges: the drop is mostly the new session count.</li>
+<li>Detected-only rates still fall: the drop is not explained by this change. Look at traffic, offers and checkout.</li>
+</ul></li>
+</ol>
+<p class="small">Keep the date ranges inside the same comparison on the same filter. Mixing Detected in one range with all sessions in the other is the mistake this check exists to catch. Not detected data only goes back to 21 September 2026, so any range before that is Detected only on both settings.</p>
+
+<h2>One sentence for your boss or whoever reads the report</h2>
+<div class="box">"Shopify changed on 8 December how its marketing reports count sessions, so conversion rate there can look lower while orders and sales are unchanged; on a like-for-like basis (Session browser activity = Detected) the rate is [your result]."</div>
+
+<h2>Sources</h2>
+<p class="small">Shopify changelog, 8 December 2026: "Analytics can now count sessions that browser tracking misses" &mdash; https://changelog.shopify.com/posts/analytics-can-now-count-sessions-that-browser-tracking-misses</p>
+<p class="small">Check your own store's reports before you rely on this. Menu layouts can differ by account. &copy; Daniel Bello. MIT licence.</p>
+</div>
+
+</body>
+</html>
