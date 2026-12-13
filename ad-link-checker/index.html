@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'">
+<title>Ad Link Checker</title>
+<style>
+:root{--bg:#f7f7f4;--fg:#1a1a1a;--muted:#5d5d5d;--card:#fff;--line:#d9d9d2;--ok:#1b6e3c;--warn:#8a5a00;--bad:#b3261e;--accent:#1a1a1a}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--fg:#f0f0ea;--muted:#a4a49c;--card:#1b1b1b;--line:#333;--ok:#6fd49a;--warn:#f0b84a;--bad:#ff8a80;--accent:#f0f0ea}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.8rem;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 20px}
+label{font-weight:600;display:block;margin-bottom:6px}
+textarea{width:100%;min-height:160px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+#summary{font-weight:600;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.badge{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid currentColor;margin-bottom:6px}
+.badge.ok{color:var(--ok)}.badge.warn{color:var(--warn)}.badge.fix{color:var(--bad)}
+code,.url{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.orig{margin:0 0 8px}
+ul{margin:6px 0 10px;padding-left:20px}
+li.error::marker{color:var(--bad)}li.warning::marker{color:var(--warn)}
+li .tag{font-weight:700;font-size:.8rem;text-transform:uppercase;margin-right:4px}
+li.error .tag{color:var(--bad)}li.warning .tag{color:var(--warn)}
+.clean{display:flex;gap:8px;align-items:flex-start;border-top:1px dashed var(--line);padding-top:8px}
+.clean .url{flex:1}
+.clean small{display:block;color:var(--muted);font-family:system-ui,sans-serif}
+.note{color:var(--muted);font-size:.9rem;margin-top:24px}
+footer{max-width:760px;margin:0 auto;padding:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<h1>Ad Link Checker</h1>
+<p class="lead">Paste your ad URLs and catch tracking mistakes before the campaign goes live. Nothing is fetched or sent anywhere: the links are only read as text, in this page.</p>
+
+<label for="input">Ad URLs, one per line</label>
+<textarea id="input" spellcheck="false" autocomplete="off" placeholder="https://example.com/offer?utm_source=google&amp;utm_medium=cpc&amp;utm_campaign=spring_sale"></textarea>
+<div class="row">
+<button id="run" type="button">Check URLs</button>
+<button id="example" type="button" class="ghost">Load examples</button>
+<button id="clear" type="button" class="ghost">Clear</button>
+</div>
+
+<p id="summary" role="status" aria-live="polite"></p>
+<div id="results"></div>
+<div class="row"><button id="copyall" type="button" class="ghost" hidden>Copy all cleaned URLs</button></div>
+
+<p class="note">The cleaned URL fixes what can be fixed safely: https, fragment moved after the query, UTM values in lowercase, spaces encoded, duplicates and pasted click IDs removed. It never invents a missing UTM value, so fill those in yourself. Google Ads adds gclid itself when auto-tagging is on (Admin &gt; Account settings &gt; Auto-tagging), and Meta adds fbclid to clicks.</p>
+</main>
+<footer>Built by Daniel Bello &middot; <a href="../">Back to the free hub</a></footer>
+
+<script>
+(function(){
+'use strict';
+var COMMON=['cpc','paid_social','email','referral'];
+var CLICK=['gclid','gbraid','wbraid','fbclid'];
+var REQ=['utm_source','utm_medium','utm_campaign'];
+
+function dec(s){return decodeURIComponent(s.replace(/\+/g,' '));}
+
+function check(line){
+  var issues=[];
+  function add(level,msg){issues.push({level:level,msg:msg});}
+  var raw=line.trim();
+
+  if(/\s/.test(raw)) add('error','Contains spaces. Encode them (%20) or remove them, or the link can break in some placements.');
+  if(/[^\x21-\x7e\s]|["<>\\^`{}|\[\]]/.test(raw)) add('error','Contains unencoded characters (such as quotes, brackets, accents or emoji). Percent-encode them.');
+  if(/%(?![0-9a-fA-F]{2})/.test(raw)) add('error','Contains a stray % that is not a valid encoding. Write it as %25 if you mean a literal percent sign.');
+
+  var m=raw.match(/^([a-z][a-z0-9+.-]*):\/\//i);
+  var rest=raw;
+  if(!m){
+    add('error','No scheme. Start the URL with https://');
+  }else{
+    var scheme=m[1].toLowerCase();
+    rest=raw.slice(m[0].length);
+    if(scheme==='http') add('error','Uses http instead of https. Switch to https.');
+    else if(scheme!=='https'){
+      add('error','Unsupported scheme "'+scheme+'". Ad links should be https.');
+      return {raw:raw,issues:issues,cleaned:null,verdict:'fix'};
+    }
+  }
+
+  var h=rest.indexOf('#'), q=rest.indexOf('?');
+  var base=rest, query='', frag='';
+  if(h>=0 && q>h){
+    add('error','The # fragment sits before the ? query, so everything after the # is never sent. Put the ? parameters first and the # last.');
+    base=rest.slice(0,h);
+    var after=rest.slice(q+1);
+    query=after.split('#')[0];
+    frag=[rest.slice(h+1,q),after.slice(query.length+1)].filter(Boolean).join('#');
+  }else if(q>=0){
+    base=rest.slice(0,q);
+    if(h>=0){query=rest.slice(q+1,h);frag=rest.slice(h+1);}
+    else query=rest.slice(q+1);
+  }else if(h>=0){
+    base=rest.slice(0,h);
+    frag=rest.slice(h+1);
+  }
+
+  var params=[], seen={}, dupes={}, badEnc=false, caseFlagged={}, keyFlagged={}, clickFlagged={};
+  query.split('&').filter(Boolean).forEach(function(p){
+    var i=p.indexOf('=');
+    var k=i<0?p:p.slice(0,i);
+    var v=i<0?'':p.slice(i+1);
+    try{k=dec(k);v=dec(v);}catch(e){badEnc=true;}
+    var lk=k.toLowerCase();
+    var isUtm=lk.indexOf('utm_')===0;
+    if(isUtm && k!==lk && !keyFlagged[lk]){keyFlagged[lk]=1;add('error','Parameter name "'+k+'" has capitals. Use lowercase: '+lk+'.');}
+    if(seen[lk]){
+      if(!dupes[lk]){dupes[lk]=1;add('error','Parameter '+lk+' appears more than once. Only one value should be kept.');}
+      return;
+    }
+    seen[lk]=1;
+    if(CLICK.indexOf(lk)>=0){
+      if(!clickFlagged[lk]){
+        clickFlagged[lk]=1;
+        var who=lk==='fbclid'?'Meta adds fbclid to clicks':'Google Ads adds '+lk+' through auto-tagging';
+        add('error','Hard-coded '+lk+'. '+who+'; it is never pasted into an ad URL.');
+      }
+      return;
+    }
+    v=v.trim();
+    if(isUtm){
+      if(v!==v.toLowerCase() && !caseFlagged[lk]){
+        caseFlagged[lk]=1;
+        add('error',lk+' has mixed case ("'+v+'"). GA4 treats Facebook and facebook as different values; use lowercase.');
+      }
+      v=v.toLowerCase();
+      params.push([lk,v]);
+    }else{
+      params.push([k,v,i<0]);
+    }
+  });
+  if(badEnc) add('error','A parameter has malformed percent-encoding and could not be read cleanly.');
+
+  var vals={};
+  params.forEach(function(p){vals[p[0]]=p[1];});
+  REQ.forEach(function(name){
+    if(!vals[name]){
+      var why=name==='utm_campaign'?'it names the campaign in GA4':'GA4 needs source and medium to attribute a campaign';
+      add('error','Missing '+name+' ('+why+').');
+    }
+  });
+  if(vals.utm_medium && COMMON.indexOf(vals.utm_medium)<0){
+    add('warning','utm_medium "'+vals.utm_medium+'" is not one of the common values ('+COMMON.join(', ')+'). Fine if intended, but check it groups the way you expect.');
+  }
+
+  var cleaned=null;
+  if(m || /^[^\/?#\s]+\.[^\/?#\s]+/.test(rest)){
+    cleaned='https://'+base.replace(/\s/g,'%20');
+    if(params.length){
+      cleaned+='?'+params.map(function(p){
+        return p[2]?encodeURIComponent(p[0]):encodeURIComponent(p[0])+'='+encodeURIComponent(p[1]);
+      }).join('&');
+    }
+    if(frag) cleaned+='#'+frag.replace(/\s/g,'%20');
+  }
+
+  var hasErr=issues.some(function(x){return x.level==='error';});
+  var verdict=hasErr?'fix':(issues.length?'warn':'ok');
+  return {raw:raw,issues:issues,cleaned:cleaned,verdict:verdict};
+}
+
+function copy(text,btn){
+  var done=function(){var t=btn.textContent;btn.textContent='Copied';setTimeout(function(){btn.textContent=t;},1200);};
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback(text);done();});
+  }else{fallback(text);done();}
+}
+function fallback(text){
+  var ta=document.createElement('textarea');
+  ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');}catch(e){}
+  document.body.removeChild(ta);
+}
+
+function el(tag,cls,text){
+  var e=document.createElement(tag);
+  if(cls) e.className=cls;
+  if(text!==undefined) e.textContent=text;
+  return e;
+}
+
+var LABEL={ok:'Ready',warn:'Check',fix:'Fix before launch'};
+var allCleaned=[];
+
+function run(){
+  var out=document.getElementById('results');
+  out.textContent='';
+  allCleaned=[];
+  var lines=document.getElementById('input').value.split(/\r?\n/).filter(function(l){return l.trim();});
+  var summary=document.getElementById('summary');
+  var copyAll=document.getElementById('copyall');
+  if(!lines.length){summary.textContent='Paste at least one URL.';copyAll.hidden=true;return;}
+  var tally={ok:0,warn:0,fix:0};
+  lines.forEach(function(line){
+    var r=check(line);
+    tally[r.verdict]++;
+    var card=el('div','card');
+    card.appendChild(el('span','badge '+r.verdict,LABEL[r.verdict]));
+    card.appendChild(el('p','url orig',r.raw));
+    if(r.issues.length){
+      var ul=el('ul');
+      r.issues.forEach(function(i){
+        var li=el('li',i.level);
+        li.appendChild(el('span','tag',i.level==='error'?'Error':'Warning'));
+        li.appendChild(document.createTextNode(i.msg));
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+    }
+    if(r.cleaned){
+      allCleaned.push(r.cleaned);
+      var row=el('div','clean');
+      var box=el('div','url');
+      var s=el('small',null,'Cleaned URL');
+      box.appendChild(s);
+      box.appendChild(document.createTextNode(r.cleaned));
+      var b=el('button','ghost','Copy');
+      b.type='button';
+      b.addEventListener('click',function(){copy(r.cleaned,b);});
+      row.appendChild(box);row.appendChild(b);
+      card.appendChild(row);
+    }
+    out.appendChild(card);
+  });
+  summary.textContent=tally.fix+' to fix, '+tally.warn+' to check, '+tally.ok+' ready.';
+  copyAll.hidden=!allCleaned.length;
+}
+
+document.getElementById('run').addEventListener('click',run);
+document.getElementById('clear').addEventListener('click',function(){
+  document.getElementById('input').value='';
+  document.getElementById('results').textContent='';
+  document.getElementById('summary').textContent='';
+  document.getElementById('copyall').hidden=true;
+});
+document.getElementById('example').addEventListener('click',function(){
+  document.getElementById('input').value=[
+    'https://example.com/offer?utm_source=google&utm_medium=cpc&utm_campaign=spring_sale',
+    'http://example.com/offer?utm_source=Facebook&utm_medium=paid_social&utm_campaign=Spring Sale&fbclid=abc',
+    'https://example.com/offer#top?utm_source=news&utm_medium=email&utm_campaign=launch',
+    'https://example.com/offer?utm_source=google&utm_source=bing&gclid=abc&utm_medium=banner'
+  ].join('\n');
+  run();
+});
+document.getElementById('copyall').addEventListener('click',function(e){copy(allCleaned.join('\n'),e.currentTarget);});
+})();
+</script>
+</body>
+</html>
