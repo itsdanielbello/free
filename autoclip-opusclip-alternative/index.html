@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoClip: a free OpusClip alternative</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a24;--muted:#5b5b6b;--card:#f4f4f9;--accent:#4f46e5;--line:#e2e2ec}
+@media (prefers-color-scheme:dark){:root{--bg:#12121a;--fg:#ececf4;--muted:#a0a0b4;--card:#1c1c28;--accent:#a5a0ff;--line:#2e2e40}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4em}
+h2{font-size:1.2rem;margin:1.8em 0 .5em;border-top:1px solid var(--line);padding-top:1em}
+p{margin:.5em 0}
+a{color:var(--accent);overflow-wrap:anywhere}
+.lead{color:var(--muted);font-size:1.05rem}
+ul,ol{padding-left:1.2em}
+li{margin:.6em 0}
+.card{background:var(--card);border-radius:10px;padding:12px 16px;margin:.7em 0}
+.card b{display:block}
+.card span{color:var(--muted)}
+footer{margin-top:2.4em;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:1em}
+</style>
+</head>
+<body>
+<main>
+<h1>Cut long videos into short clips on your own computer, for free</h1>
+<p class="lead">A one-page guide to AutoClip, an open-source alternative to OpusClip.</p>
+
+<h2>What it is</h2>
+<p>AutoClip is a free, open-source desktop tool that turns podcasts, interviews, courses and live stream replays into ready-to-post short clips. Cutting and rendering run on your own machine, with no subscription.</p>
+<p>It finds the best moments, adds captions, and generates covers and titles. It targets platforms like TikTok, Reels and YouTube Shorts.</p>
+
+<h2>Uses for marketers, founders and operators</h2>
+<div class="card"><b>1. Repurpose a podcast episode</b><span>Drop in the full recording and get short clips with captions to post as organic content or test as paid creative.</span></div>
+<div class="card"><b>2. Mine founder interviews</b><span>Turn a long interview into a handful of quotable moments for social and for landing page video.</span></div>
+<div class="card"><b>3. Slice courses and webinars</b><span>Cut a long lesson into short teaser clips that point back to the full session.</span></div>
+<div class="card"><b>4. Clip from a link</b><span>Paste a video link instead of a file when the source is already online, then export clips with covers and titles.</span></div>
+<div class="card"><b>5. Replay a live stream</b><span>Import a stream replay and pull out the highlight moments as short vertical clips.</span></div>
+
+<h2>Setup</h2>
+<ol>
+<li>Open the <a href="https://github.com/zhouxiaoka/autoclip/releases/latest">latest release page</a> and download the desktop app for your system.</li>
+<li>Install and open AutoClip. The repo's own docs are at <a href="https://docs.autoclip.tv">docs.autoclip.tv</a>.</li>
+<li>Choose your AI: bring your own API key, or run fully offline with Ollama or LM Studio plus Whisper or SenseVoice.</li>
+<li>Drop in a link, a local video or a live stream replay.</li>
+<li>Review the suggested clips, then export them with captions and covers.</li>
+</ol>
+<p>Check the repo's Quick Start section for the exact steps for your system.</p>
+
+<h2>What to watch out for</h2>
+<ul>
+<li><b>Costs:</b> the app itself is free, but if you use your own API key, that provider may charge you. Offline mode avoids this but needs the local tools set up.</li>
+<li><b>Your hardware:</b> rendering happens on your computer, so speed depends on your machine.</li>
+<li><b>Review before posting:</b> check every clip yourself. The README makes no promise that the picks will fit your brand.</li>
+<li><b>Rights:</b> only clip video you have the right to reuse.</li>
+<li><b>Licence:</b> MIT, which permits free use. Keep the original licence notice if you redistribute it.</li>
+<li><b>Scope:</b> this guide only repeats what the README says. Features may change, so check the repo.</li>
+</ul>
+
+<h2>Who made it</h2>
+<p>AutoClip is made by <b>zhouxiaoka</b>. Repo: <a href="https://github.com/zhouxiaoka/autoclip">github.com/zhouxiaoka/autoclip</a>. Licence: MIT. Website: <a href="https://autoclip.tv/">autoclip.tv</a>.</p>
+
+<footer>This guide is by Daniel Bello and is unaffiliated with the AutoClip project or its authors.</footer>
+</main>
+</body>
+</html>
