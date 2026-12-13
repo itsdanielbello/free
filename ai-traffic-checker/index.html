@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'">
+<title>AI Traffic Checker: is AI search sending you visitors?</title>
+<meta name="description" content="Paste your GA4 traffic sources and see which visits came from AI assistants, plus a ready-to-paste channel rule.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Free tool</p>
+    <h1>AI Traffic Checker</h1>
+    <p class="lead">Is AI search sending you visitors? Paste your GA4 traffic sources and see which visits came from AI assistants, plus a ready-to-paste channel rule.</p>
+    <p class="privacy">Everything runs in your browser. Nothing you paste is sent anywhere.</p>
+  </header>
+
+  <section aria-labelledby="s1">
+    <h2 id="s1">1. Get your rows from GA4</h2>
+    <ol>
+      <li>Open <strong>Reports &gt; Acquisition &gt; Traffic acquisition</strong>.</li>
+      <li>Set the primary dimension to <strong>Session source / medium</strong>.</li>
+      <li>Copy the rows (or export them) and paste them below. Include the header row if you can: sessions and key events or purchases columns are picked up by name.</li>
+    </ol>
+    <label for="paste">Paste GA4 rows (tab-separated or CSV)</label>
+    <textarea id="paste" rows="10" spellcheck="false" placeholder="Session source / medium, Sessions, Key events (or Purchases)"></textarea>
+    <p class="hint">Without a header row, the first column is read as source / medium, the second as sessions and the third as key events.</p>
+  </section>
+
+  <section aria-labelledby="s2">
+    <h2 id="s2">2. AI assistant domains</h2>
+    <p>One per line. Edit freely; the results and the regex update as you type.</p>
+    <textarea id="domains" rows="8" spellcheck="false"></textarea>
+    <button type="button" id="reset" class="secondary">Reset to starting list</button>
+  </section>
+
+  <section aria-labelledby="s3" aria-live="polite">
+    <h2 id="s3">3. Result</h2>
+    <div id="summary" class="summary">Paste some rows to see the result.</div>
+    <div class="tablewrap">
+      <table id="results" hidden>
+        <thead><tr><th>Source / medium</th><th class="n">Sessions</th><th class="n">Share</th><th class="n" id="keyhead">Key events</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="warn"><strong>This is a floor, not the total.</strong> Some AI visits arrive without a referrer and show up as Direct, so the count here is the minimum that came from AI assistants.</p>
+  </section>
+
+  <section aria-labelledby="s4">
+    <h2 id="s4">4. Channel rule for GA4</h2>
+    <p>Copy this regex to create a custom channel group with an <strong>AI assistants</strong> channel.</p>
+    <pre id="regex" tabindex="0"></pre>
+    <button type="button" id="copy">Copy regex</button>
+    <span id="copied" role="status"></span>
+    <h3>Where it goes</h3>
+    <ol>
+      <li><strong>Admin &gt; Data display &gt; Channel groups &gt; Create new channel group</strong>.</li>
+      <li>Add a channel named <strong>AI assistants</strong> with the condition <strong>Source matches regex</strong> and paste the regex above.</li>
+      <li>Place it <strong>above Referral</strong>. Order matters: the first matching channel wins.</li>
+    </ol>
+    <p class="hint">Context: Google Analytics shows AI search clicks, but not what visitors did next (PPC Land, Dec 2026). That is why this tool puts key events or purchases next to each row.</p>
+  </section>
+</main>
+<footer>
+  <p>Built by Daniel Bello &middot; <a href="../">More free tools</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
